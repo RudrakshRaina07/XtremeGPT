@@ -3,6 +3,7 @@ import Chat from "./Chat"
 import { MyContext } from './MyContext';
 import axios from 'axios';
 import {ThreeDots} from "react-loader-spinner"
+import axiosInstance from '../utils/axiosInstance';
 
 const ChatWindow = () => {
   const {prompt, setPrompt, reply, setReply, currentThreadId, prevChats, setPrevChats} = useContext(MyContext)
@@ -28,8 +29,8 @@ const ChatWindow = () => {
 
     try {
 
-      const response = await axios.post(
-        `http://localhost:3000/api/chat/${currentThreadId}`,
+      const response = await axiosInstance.post(
+        `/chat/${currentThreadId}`,
         {
           message: userMessage
         }

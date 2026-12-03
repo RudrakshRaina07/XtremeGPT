@@ -9,11 +9,16 @@ export const AuthProvider = ({children}) => {
     const [loading, setLoading] = useState(true)
 
     const checkAuth = async () => {
-        try {
-            const response = await axiosInstance.get("/user/current-user")
+            console.log("1. Starting authentication check");
 
+        try {
+            console.log("2. Sending current-user request");
+
+            const response = await axiosInstance.get("/user/current-user")
+             console.log("3. Authentication response:", response.data);
             setUser(response.data.data)
         } catch (error) {
+            console.log("4. Authentication failed:", error.message);
             console.log("Auth error:", error.response?.data || error.message);
             setUser(null)
         } finally{

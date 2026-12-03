@@ -3,13 +3,14 @@ import 'remixicon/fonts/remixicon.css'
 import { MyContext } from './MyContext';
 import axios from 'axios';
 import {v1 as uuidv1} from "uuid"
+import axiosInstance from '../utils/axiosInstance';
 
 const Sidebar = () => {
   const {allThreads, setAllThreads, currentThreadId, setCurrentThreadId, newChat, setNewChat, prevChats, setPrevChats, setReply, setPrompt} = useContext(MyContext)
 
   const getAllThreads = async () => {
     try {      
-      const response = await axios.get(`http://localhost:3000/api/thread`)
+      const response = await axiosInstance.get('/thread')
 
       const data = response.data
       
@@ -34,7 +35,7 @@ const Sidebar = () => {
 
   const createNewThread = async (newThreadId) => {
       try {
-        const response = await axios.get(`http://localhost:3000/api/thread/${newThreadId}`)
+        const response = await axiosInstance.get(`thread/${newThreadId}`)
         const data = response.data
         
         console.log(data);
@@ -49,7 +50,7 @@ const Sidebar = () => {
 
   const deleteThread = async (threadId) => {
     try {
-      const response = await axios.delete(`http://localhost:3000/api/thread/${threadId}`)
+      const response = await axiosInstance.delete(`/thread/${threadId}`)
 
       setAllThreads(prev => prev.filter(thread => thread.threadId !== threadId))
 

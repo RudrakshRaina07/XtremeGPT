@@ -4,11 +4,14 @@ import { ApiError } from "../utils/ApiError.js";
 import { User } from "../models/user.js";
 
 const jwtVerify = asyncHandler(async (req, _, next) => {
+        console.log("1. JWT middleware reached");
+
     try {
         const token = req.cookies?.accessToken || req.header("Authorization")?.replace("Bearer", "")
 
+        console.log("2. Token exists:", !!token);
         if(!token){
-            return new ApiError(401, "Unauthorized request")
+            throw new ApiError(401, "Unauthorized request")
         }
 
         const decodedToken = jwt.verify(token, process.env.ACCESS_SECRET_TOKEN)
