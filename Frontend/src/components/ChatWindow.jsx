@@ -4,9 +4,11 @@ import { MyContext } from './MyContext';
 import axios from 'axios';
 import {ThreeDots} from "react-loader-spinner"
 import axiosInstance from '../utils/axiosInstance';
+import {AuthContext} from './auth/AuthContext.jsx';
 
 const ChatWindow = () => {
   const {prompt, setPrompt, reply, setReply, currentThreadId, prevChats, setPrevChats} = useContext(MyContext)
+  const {logout} = useContext(AuthContext)
   const [loading, setLoading] = useState(false)
   const [isOpen, setIsOpen] = useState(false)
 
@@ -46,6 +48,13 @@ const ChatWindow = () => {
     setLoading(false)
   }
 
+  const handleLogout = async () => {
+    try {
+      await logout();
+    } catch (error) {
+      console.error("Logout failed:", error);
+    }
+  }
   useEffect(() => {    
     if(prompt && reply){
       setPrevChats(prevChats => {
@@ -83,7 +92,9 @@ const ChatWindow = () => {
         isOpen && 
           <div className="absolute right-55 top-25 bg-[#000000] px-4  py-2 rounded-2xl">
             <div className="hover:bg-[rgba(180,180,180,0.5)] rounded-xl px-3 py-1 items-center ">
-              <button className="cursor-pointer active:scale-95">Logout</button>
+              <button className="cursor-pointer active:scale-95" onClick={handleLogout}>
+                Logout
+              </button>
             </div>
           </div>
       }

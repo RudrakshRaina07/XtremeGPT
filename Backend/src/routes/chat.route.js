@@ -5,9 +5,9 @@ import jwtVerify from "../middlewares/auth.middleware.js";
 
 const router = express.Router()
 
-router.use(jwtVerify)
+// router.use(jwtVerify)
 
-router.get("/thread", async (req, res) => {
+router.get("/thread",jwtVerify, async (req, res) => {
     try {
         const threads = await Thread.find({
             userId: req.user._id
@@ -20,7 +20,7 @@ router.get("/thread", async (req, res) => {
     }
 })
 
-router.get("/thread/:threadId", async (req, res) => {
+router.get("/thread/:threadId",jwtVerify, async (req, res) => {
     const {threadId} = req.params
     try {
         const thread = await Thread.findOne({
@@ -39,7 +39,7 @@ router.get("/thread/:threadId", async (req, res) => {
     }
 })
 
-router.delete("/thread/:threadId", async (req, res) => {
+router.delete("/thread/:threadId",jwtVerify, async (req, res) => {
     const {threadId} = req.params
     try {
         const deletedThread = await Thread.findOneAndDelete({
@@ -59,7 +59,7 @@ router.delete("/thread/:threadId", async (req, res) => {
     }
 })
 
-router.post("/chat/:threadId", async (req, res) => {
+router.post("/chat/:threadId",jwtVerify, async (req, res) => {
     const {message} = req.body
     const {threadId} = req.params    
 

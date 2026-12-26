@@ -18,8 +18,9 @@ export const AuthProvider = ({children}) => {
              console.log("3. Authentication response:", response.data);
             setUser(response.data.data)
         } catch (error) {
-            console.log("4. Authentication failed:", error.message);
-            console.log("Auth error:", error.response?.data || error.message);
+            if(error.response?.status !== 401){
+                console.error("Auth error:", error.response?.data || error.message);
+            }
             setUser(null)
         } finally{
             setLoading(false)
@@ -62,10 +63,12 @@ export const AuthProvider = ({children}) => {
 
     const logout = async () => {
         try {
-            await axiosInstance.post("/user/logout")
+            const response = await axiosInstance.post("/user/logout")
 
             setUser(null)
+            return response.data
         } catch (error) {
+            console.error("Logout error:", error.response?.data || error.message);
             throw error
         }
     };

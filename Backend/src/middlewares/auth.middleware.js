@@ -6,6 +6,9 @@ import { User } from "../models/user.js";
 const jwtVerify = asyncHandler(async (req, _, next) => {
         console.log("1. JWT middleware reached");
 
+        console.log("Request Method:", req.method);
+console.log("Request URL:", req.originalUrl);
+
     try {
         const token = req.cookies?.accessToken || req.header("Authorization")?.replace("Bearer", "")
 
