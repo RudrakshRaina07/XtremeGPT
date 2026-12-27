@@ -2,8 +2,8 @@ import {asyncHandler} from "../utils/asyncHandler.js"
 import {ApiError} from "../utils/ApiError.js"
 import {ApiResponse} from "../utils/ApiResponse.js"
 import jwt from "jsonwebtoken"
-import mongoose from 'mongoose'
 import { User } from "../models/user.js";
+import {cookieOptions} from "../utils/cookieOptions.js"
 
 const generateAccessAndRefreshToken = async (userId) => {
     try {
@@ -23,7 +23,7 @@ const generateAccessAndRefreshToken = async (userId) => {
 const registerUser = asyncHandler(async(req, res) => {
     const {fullName, username, email, password} = req.body
     
-    if([fullName, username, email, password].some((field) => field?.trim() === "")){
+    if([fullName, username, email, password].some((field) => typeof field !== "string" || !field?.trim())){
         throw new ApiError(400, "All fields are required")
     }
 
@@ -59,7 +59,7 @@ const loginUser = asyncHandler(async(req, res) => {
     const {username, email, password} = req.body
 
     if(!username && !email){
-        return new ApiError(400, "Username or email is required")
+        throw new ApiError(400, "Username or email is required")
     }
 
     const user = await User.findOne({
@@ -82,11 +82,7 @@ const loginUser = asyncHandler(async(req, res) => {
         "-password -refreshToken"
     )
 
-    const options = {
-        httpOnly: true,
-        secure: false,
-        sameSite: "lax"
-    }
+    const options = cookieOptions()
 
     return res
     .status(200)
@@ -96,7 +92,7 @@ const loginUser = asyncHandler(async(req, res) => {
         new ApiResponse(
             200,
             {
-                user: loggedInUser, refreshToken, accessToken
+                user: loggedInUser,
             },
             "User logged in Successfully"
         )
@@ -107,19 +103,13 @@ const logoutUser = asyncHandler(async(req, res) => {
     await User.findByIdAndUpdate(
         req.user._id,
         {
-            $set: {
-                refreshToken: undefined
+            $unset: {
+                refreshToken: 1
             }
-        },
-        {
-            new: true
         }
     )
 
-    const options = {
-        httpOnly: true,
-        secure: true
-    }
+    const options = cookieOptions()
 
     return res.status(200)
     .clearCookie("accessToken", options)
@@ -154,11 +144,7 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
 
         const {accessToken,refreshToken: newRefreshToken} = await generateAccessAndRefreshToken(user._id)
 
-        const options = {
-            httpOnly: true,
-            secure: false,
-            sameSite: "lax"
-        }
+        const options = cookieOptions()
 
         return res
         .status(200)
